@@ -2,7 +2,7 @@
  ARQUITECTURA - JYR SECURITY PERU
  (version completa: sitio, formulario, correos, reCAPTCHA, errores, seguridad)
 ================================================================================
-
+ 
  INDICE
    1. Que hace el proyecto
    2. Principios
@@ -20,13 +20,13 @@
   14. Si algo falla
   15. De donde salio cada archivo
   16. Pendiente / a tener en cuenta
-
+ 
 --------------------------------------------------------------------------------
  1. QUE HACE EL PROYECTO
 --------------------------------------------------------------------------------
  Sitio web corporativo de J & R Security Peru (https://jyrsecurityperu.com):
  seguridad electronica, electricidad y servicios digitales.
-
+ 
  PAGINAS PUBLICAS
    - Inicio (index.html), Nosotros, Servicios (alarmas, camaras de vigilancia,
      cercos electricos, electricidad, instalacion, mantenimiento, sistema de
@@ -35,7 +35,7 @@
    - Aviso de cookies, boton de WhatsApp, boton de subir, animaciones al hacer
      scroll, carrusel de servicios, video, contador de anos de experiencia.
    - URLs limpias: /nosotros, /servicios/alarmas, /contacto ...
-
+ 
  FORMULARIO DE CONTACTO (/contacto)
    - Se envia SIN recargar la pagina (fetch/AJAX): el visitante ve "Enviando...",
      y el aviso de exito o error aparece en el mismo lugar, sin saltar al inicio.
@@ -47,19 +47,19 @@
      tiempo minimo, limite por IP, limites de contenido y anti-inyeccion.
    - Si el visitante no tiene JavaScript, el formulario sigue funcionando de la
      forma clasica (con recarga).
-
+ 
  PAGINAS DE ERROR PROPIAS
    - 400, 403, 404, 500 y 503, con el diseno del sitio (carpeta errores/).
-
+ 
  SEGURIDAD DEL SERVIDOR (.htaccess)
    - Cabeceras de seguridad, bloqueo de escaneres y rutas de bots, bloqueo de
      carpetas internas y de archivos sensibles, solo metodos HTTP normales.
-
+ 
  HERRAMIENTAS DE DESARROLLO
    - CSS y JS modulares compilados con esbuild (npm run build).
    - Servidor local con las mismas URLs limpias (npm start), que ademas SIMULA el
      envio del formulario para poder probar la parte visual sin PHP.
-
+ 
 --------------------------------------------------------------------------------
  2. PRINCIPIOS
 --------------------------------------------------------------------------------
@@ -71,11 +71,11 @@
  - Las claves NO estan en el codigo: viven en config/config.php (carpeta bloqueada
    desde la web y excluida de git).
  - Las partes comunes (cabecera, pie, WhatsApp...) son "partials" HTML reutilizables.
-
+ 
 --------------------------------------------------------------------------------
  3. ESTRUCTURA DE CARPETAS
 --------------------------------------------------------------------------------
-
+ 
  JYRSECURITYPERU/
  |-- index.html                INICIO (se edita directamente)
  |-- .htaccess                 URLs limpias, seguridad, ErrorDocument, rutas a
@@ -154,7 +154,7 @@
      |-- img/                  imagenes e iconos
      |   `-- email/logo-email.png   logo PNG para los correos (ver seccion 6)
      |-- video/  plugin/  sass/
-
+ 
 --------------------------------------------------------------------------------
  4. FLUJO DE LAS PAGINAS
 --------------------------------------------------------------------------------
@@ -164,12 +164,12 @@
  /servicios/alarmas --.htaccess--> views/servicios/alarmas.html
  /contacto       --.htaccess--> controllers/contacto.php
  Cualquier URL inexistente -> 404 -> errores/404.html (ver seccion 8)
-
+ 
  Cada pagina HTML carga:  /assets/dist/styles.min.css  y  /assets/dist/main.min.js
  y tiene contenedores (<div id="header">, "footer", "whatsapp"...) que
  assets/js/load-partials.js rellena con los partials de views/partials y
  views/sections.
-
+ 
 --------------------------------------------------------------------------------
  5. FORMULARIO DE CONTACTO (paso a paso)
 --------------------------------------------------------------------------------
@@ -187,7 +187,7 @@
         sin JSON  -> aviso "No pudimos conectar con el servidor..." y el detalle
                      (estado HTTP, redireccion) queda en la consola (F12).
    7. La pagina nunca recarga ni sube a la cabecera; solo se desplaza al aviso.
-
+ 
  EN EL SERVIDOR (controllers/contacto.php), en este orden
    1. Sesion segura y token CSRF.            Falla -> "Tu sesion expiro..."
    2. Campo trampa (honeypot).               Si un bot lo llena: se simula exito
@@ -206,7 +206,7 @@
  Todas las respuestas JSON salen con HTTP 200; el resultado va en el campo "ok".
  Los errores tecnicos (SMTP, MySQL) nunca se muestran al visitante: quedan en
  storage/logs/seguridad.log.
-
+ 
 --------------------------------------------------------------------------------
  6. CORREOS
 --------------------------------------------------------------------------------
@@ -218,7 +218,7 @@
       destacado, mensaje en tarjeta (los enlaces son clicables), boton "Responder
       ahora", franja con canal / enviado a / IP, y pie con la marca.
     - Se adapta al celular y al modo oscuro. Incluye version en texto plano.
-
+ 
  B) RESPUESTA AUTOMATICA AL CLIENTE (enviarRespuestaAutomatica)
     - Para: el correo que escribio el visitante.
     - Asunto: "Recibimos tu mensaje | J & R Security Perú"
@@ -230,7 +230,7 @@
       autorespondedores). Reply-To = cotizaciones@.
     - Si falla, no afecta al envio principal: solo queda "autorespuesta_fallida"
       en el log. Se apaga con 'auto_reply' => false en config.php.
-
+ 
  C) LOGO EN LOS CORREOS
     - Los correos NO pueden usar SVG: se usa assets/img/email/logo-email.png
       (PNG con "SECURITY" en blanco, para el encabezado oscuro).
@@ -238,10 +238,10 @@
       imagenes remotas. Si el archivo no existe o no se puede leer, usa la URL
       publica https://jyrsecurityperu.com/assets/img/email/logo-email.png y
       anota "logo_no_incrustado" en el log.
-
+ 
  D) CONEXION SMTP: servidor, puerto 465 (SSL), usuario y clave en config.php
     ('mail'). El remitente visible es no-reply@jyrsecurityperu.com.
-
+ 
 --------------------------------------------------------------------------------
  7. RECAPTCHA ENTERPRISE
 --------------------------------------------------------------------------------
@@ -264,7 +264,7 @@
    habilitar la API), api_INVALID_ARGUMENT:API_KEY_INVALID (clave mal copiada),
    sin_token (el navegador no obtuvo token: dominio no permitido o script
    bloqueado), razones:AUTOMATION (Google lo considera bot).
-
+ 
 --------------------------------------------------------------------------------
  8. PAGINAS DE ERROR
 --------------------------------------------------------------------------------
@@ -273,7 +273,7 @@
  errores/404.html  Pagina no encontrada
  errores/500.html  Algo salio mal de nuestro lado
  errores/503.html  Estamos en mantenimiento
-
+ 
  - Usan el mismo header y footer del sitio (partials), y assets/css/error.css
    (enlazado directo: no hace falta recompilar).
  - Diseno: fondo oscuro, numero de error en amarillo con un lente de camara en
@@ -290,7 +290,7 @@
    503 = limite de recursos o mantenimiento.
  - Los errores del formulario NO usan estas paginas: se muestran dentro del
    propio formulario.
-
+ 
 --------------------------------------------------------------------------------
  9. CONFIGURACION (config/config.php; plantilla en config.example.php)
 --------------------------------------------------------------------------------
@@ -310,7 +310,7 @@
              min_score                        0.5 (mas bajo = menos estricto)
  'security'  rate_max (5), rate_window (3600 s), min_seconds (3), max_links (2),
              proxy_header ('' o 'HTTP_CF_CONNECTING_IP' si usas Cloudflare)
-
+ 
 --------------------------------------------------------------------------------
  10. SEGURIDAD
 --------------------------------------------------------------------------------
@@ -330,7 +330,7 @@
                               el correo como automatico
    10. Sesion .............. cookie de sesion HttpOnly, SameSite=Lax y Secure en HTTPS,
                               modo estricto y solo por cookies
-
+ 
  B) SERVIDOR (.htaccess)
     - Cabeceras: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options,
       Referrer-Policy, Permissions-Policy y HSTS
@@ -345,14 +345,14 @@
       (las paginas de error se sirven aparte, ver seccion 8)
     - assets/.htaccess: en assets/ no se puede ejecutar PHP ni otros scripts
     - Sin listado de carpetas y sin firma del servidor
-
+ 
  C) CODIGO Y LIBRERIAS
     - Claves fuera del codigo: config/config.php (carpeta bloqueada, en .gitignore)
     - jQuery 3.7.1 y moment 2.30.1
     - Iconos (Boxicons, Remixicon) alojados en el proyecto, sin CDN externos
     - Enlaces target="_blank" con rel="noopener noreferrer"
     - reCAPTCHA solo se carga en /contacto
-
+ 
  D) LO QUE EL CODIGO NO PUEDE HACER (hazlo en el hosting)
     1. CAMBIA las claves que se compartieron fuera del servidor (contrasena de
        MySQL, del correo SMTP y la API key de Google). Luego actualiza config.php.
@@ -364,7 +364,7 @@
     4. Contrasenas distintas y fuertes en cPanel, FTP y correo. Manten PHP al dia.
     5. Revisa seguridad.log de vez en cuando.
     6. Ninguna medida garantiza proteccion total; esto reduce mucho el riesgo.
-
+ 
 --------------------------------------------------------------------------------
  11. COMPILACION Y SERVIDOR LOCAL (npm + esbuild)
 --------------------------------------------------------------------------------
@@ -372,14 +372,14 @@
      /assets/dist/styles.min.css   <- junta los modulos CSS (minificado)
      /assets/dist/main.min.js      <- junta main.js + modules/*.js (minificado)
  Recompila siempre que edites css/ o js/ (incluido modules/contact-form.js):
-
+ 
      npm install        (una sola vez; crea node_modules)
      npm run build      (compila una vez)
      npm run watch      (recompila al guardar)
      npm start          (compila y abre el sitio en http://localhost:3000)
-
+ 
  Ejecuta los comandos DENTRO de la carpeta donde estan package.json e index.html.
-
+ 
  SERVIDOR LOCAL (dev-server.mjs)
    - Sirve las paginas con las mismas URLs limpias que el .htaccess.
    - Node NO ejecuta PHP: el envio del formulario se SIMULA. Responde en JSON con
@@ -392,7 +392,7 @@
    - Prueba la parte visual y de JavaScript. NO guarda en la base de datos ni
      envia correos: eso solo se comprueba en el hosting (o con PHP/XAMPP).
    - Las paginas de error se ven abriendo /errores/404.html directamente.
-
+ 
 --------------------------------------------------------------------------------
  12. REGISTRO DE EVENTOS (storage/logs/seguridad.log)
 --------------------------------------------------------------------------------
@@ -410,25 +410,25 @@
    logo_no_incrustado ....... el PNG del logo no se pudo adjuntar (se usa la URL)
  Errores de PHP: logs/php.error.log de tu cuenta de cPanel (configurado en .user.ini).
  Borrar el contenido del log es seguro: se vuelve a llenar solo.
-
+ 
 --------------------------------------------------------------------------------
  13. SUBIDA AL HOSTING (cPanel)
 --------------------------------------------------------------------------------
  Sube TODO el contenido de la carpeta a public_html (index.html y .htaccess deben
  quedar directamente dentro de public_html).
-
+ 
  NO subir: node_modules/, package.json, package-lock.json, build.mjs,
  dev-server.mjs, config/config.example.php, .vscode/, ARQUITECTURA.txt (opcional).
-
+ 
  Despues de editar css/ o js/: npm run build y subir assets/dist/.
-
+ 
  Archivos que dependen unos de otros (subelos juntos al cambiar el formulario):
    controllers/contacto.php + security/seguridad.php + security/recaptcha.php +
    models/correo.php + views/contacto.php + assets/dist/main.min.js
    (y assets/img/email/logo-email.png para el logo de los correos).
  Si subes solo algunos, el formulario puede responder con la version anterior
  y salir "No pudimos conectar con el servidor".
-
+ 
 --------------------------------------------------------------------------------
  14. SI ALGO FALLA
 --------------------------------------------------------------------------------
@@ -455,7 +455,7 @@
    "Refused to ... Content Security Policy", agrega ese dominio a la linea
    Content-Security-Policy del .htaccess.
  - Prueba tus cabeceras en https://securityheaders.com
-
+ 
 --------------------------------------------------------------------------------
  15. DE DONDE SALIO CADA ARCHIVO
 --------------------------------------------------------------------------------
@@ -478,7 +478,7 @@
   logo para correos                     -> assets/img/email/logo-email.png
   paginas de error                      -> errores/*.html + assets/css/error.css
   simulacion del formulario en local    -> dev-server.mjs
-
+ 
 --------------------------------------------------------------------------------
  16. PENDIENTE / A TENER EN CUENTA
 --------------------------------------------------------------------------------
@@ -496,3 +496,4 @@
   - Las correcciones de seguridad de la seccion 10-D (cambiar claves, restringir
     la API key, Cloudflare, 2FA) dependen de ti en el hosting y en Google Cloud.
 ================================================================================
+ 
