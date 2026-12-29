@@ -1,0 +1,43 @@
+/* --------------------
+   * BUTTON 
+   * ------------------- */
+.button {
+    display: inline-block;
+    background-color: var(--first-color);
+    color: var(--white-color);
+    padding: 1rem 2rem;
+    font-weight: var(--font-semi-bold);
+    transition: .3s;
+}
+
+.button__icon {
+    transition: .3s;
+}
+
+.button:hover {
+    background-color: var(--first-color-alt);
+}
+
+.button--flex {
+    display: inline-flex;
+    align-items: center;
+    column-gap: .25rem;
+}
+
+.button--link {
+    background: none;
+    padding: 0;
+}
+
+.button--link:hover {
+    background: none;
+}
+
+.button:hover .button__icon {
+    transform: translateX(.25rem);
+}
+
+.button--link:hover .button__icon {
+    transform: translateX(.25rem);
+}
+

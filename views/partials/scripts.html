@@ -1,0 +1,34 @@
+<!--=============== SCROLL REVEAL ===============-->
+<script src="/assets/js/vendor/scrollreveal.min.js"></script>
+
+<!--=============== SWIPER JS ===============-->
+<script src="/assets/js/vendor/swiper-bundle.min.js"></script>
+
+<!--=============== MAIN JS ===============-->
+<script src="/assets/dist/main.min.js"></script>
+
+<!--=============== LINK WHIT ID HIDDEN ===============-->
+<script>
+    document.getElementById("link-button").addEventListener("click", function (event) {
+        event.preventDefault();
+        scrollToElement('about');
+    });
+
+    function scrollToElement(elementId) {
+        var element = document.getElementById(elementId);
+        if (element) {
+            element.scrollIntoView({ behavior: "smooth" });
+        }
+    }
+</script>
+
+<!-- jQuery + WhatsApp plugin -->
+<script src="/assets/plugin/components/jQuery/jquery-3.7.1.min.js"></script>
+<script src="/assets/plugin/components/moment/moment.min.js"></script>
+<script src="/assets/plugin/components/moment/moment-timezone-with-data.min.js"></script>
+<script src="/assets/plugin/whatsapp-chat-support.js"></script>
+<script>
+    $('#button-w').whatsappChatSupport({
+        defaultMsg: '',
+    });
+</script>

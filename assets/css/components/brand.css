@@ -1,0 +1,23 @@
+/* --------------------
+   * BRANDS 
+   * ------------------- */
+.brand__container {
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    justify-items: center;
+    align-items: center;
+    row-gap: 4.5rem;
+    column-gap: 3.5rem;
+    padding: 40px;
+}
+
+.brand__content:hover .brand__img {
+    filter: grayscale(0%);
+    transform: scale(1.2);
+}
+
+.brand__img {
+    width: 15rem;
+    filter: grayscale(100%);
+    transition: var(--img-transition);
+}
+

@@ -1,0 +1,349 @@
+/* --------------------
+ * MEDIAQUERIES
+ * ------------------- */
+/* 
+ * ========== For small devices ========== */
+@media screen and (max-width: 340px)
+
+    /* 
+     * Experience */
+    .experience
+        &__content
+            padding: 0
+
+        &__overlay:nth-child(1)
+            width: 190px
+
+        &__overlay:nth-child(2)
+            width: 80px
+
+    /* 
+     * Home */
+    .home
+        &__info
+            width: 190px
+            padding: 1rem
+
+    /* 
+     * Maps */
+    .maps
+        &__data
+            width: 400px
+
+    /* 
+     * Experience & Video */
+    .experience__img,
+    .video__container
+        padding: 0
+
+/*
+ * ========== For medium devices ========== */
+@media screen and (min-width: 568px)
+
+    /* 
+     * Maps */
+    .maps
+        &__data
+            width: 500px
+
+    /* 
+     * Details */
+    .details
+        &__container
+            grid-template-columns: 350px
+            justify-content: center
+
+    /* 
+     * Question & Contact */
+    .question__container,
+    .contact__container
+        padding: 0 4rem 0 4rem
+
+    /* 
+     * Video */
+    .video
+        &__container
+            display: grid
+            grid-template-columns: .6fr
+            justify-content: center
+
+@media screen and (min-width: 768px)
+    body
+        margin: 0
+
+    /* 
+     * Header */
+    .nav
+        height: calc(var(--header-height) + 1.5rem)
+
+        &__link
+            color: var(--white-color)
+            text-transform: initial
+
+            &:hover
+                color: var(--white-color)
+
+        &__menu
+            display: flex
+            column-gap: 1rem
+
+        &__list
+            flex-direction: row
+            column-gap: 4rem
+
+        &__toggle,
+        &__close
+            display: none
+
+    .active-link::before
+        background-color: var(--white-color)
+
+    .scroll-header
+        color: var(--text-color)
+
+        & .nav__link
+            color: var(--first-color)
+
+        & .active-link
+            color: var(--first-color-second)
+
+            &::before
+                background-color: var(--first-color-second)
+
+    /* 
+     * Scroll */
+    .show-scroll
+        bottom: 6.7rem
+
+    /* 
+     * Layout */
+    .section
+        padding: 5rem 0 2rem
+
+    /* 
+     * Home */
+    .home
+        &__container
+            height: 100vh
+            grid-template-rows: 1.8fr .5fr
+
+        &__data
+            align-self: flex-end
+
+        &__social
+            flex-direction: row
+            align-self: flex-end
+            margin-bottom: 3rem
+            column-gap: 2.5rem
+
+        &__info
+            bottom: 3rem
+
+    /* 
+     * About, Question & Details */
+    .about__container,
+    .question__container,
+    .details__container
+        grid-template-columns: repeat(2, 1fr)
+        align-items: center
+
+    /* 
+     * About & Details */
+    .about__container,
+    .details__container
+        padding: 0 3rem 0 3rem
+
+    /* 
+     * About & Contact */
+    .about__data,
+    .about__title,
+    .contact__title
+        text-align: initial
+
+    /* 
+     * About */
+    .about
+        &__title
+            margin-bottom: var(--mb-1-5)
+
+        &__description
+            margin-bottom: var(--mb-2)
+
+    /* 
+     * Maps */
+    .maps
+        &__data
+            width: 730px
+
+    /* 
+     * Service */
+    .service
+        &__container
+            width: 610px
+            margin-left: auto
+            margin-right: auto
+
+        &__container
+            padding-top: 2rem
+
+    /* 
+     * Steps */
+    .steps
+        &__container
+            grid-template-columns: repeat(2, 1fr)
+            margin-bottom: var(--mb-2-5)
+
+    /* 
+     * Experience */
+    .experience
+        &__overlay:nth-child(1)
+            width: 363px
+            margin-right: 4rem
+
+        &__overlay:nth-child(2)
+            width: 160px
+
+    /* 
+     * Contact */
+    .contact
+        &__container
+            grid-template-columns: repeat(2, 1fr)
+
+    /* 
+     * Footer */
+    .footer
+        &_content
+            justify-items: center
+            grid-template-columns: 1fr .5fr .5fr .5fr
+        
+        &__rights
+            flex-direction: row
+            justify-content: space-evenly
+
+        &__terms
+            display: flex
+            column-gap: 1.5rem
+            justify-content: center
+
+/*
+ * ========== For large devices ========== */
+@media screen and (min-width: 1024px)
+    .container
+        margin-left: auto
+        margin-right: auto
+
+    /* 
+     * Home */
+    .home
+        &__container
+            grid-template-rows: 2fr .5fr
+
+        &__info
+            width: 328px
+            grid-template-columns: 1fr 2fr
+            column-gap: 2rem
+
+            &-title
+                font-size: var(--normal-font-size)
+
+            &-img
+                width: 240px
+
+    /* 
+     * About */
+    .about
+        &__img
+            &-one
+                width: 230px
+
+            &-two
+                width: 290px
+
+    /* 
+     * Question */
+    .question
+        &__img
+            width: 320px
+
+    /* 
+     * Maps */
+    .maps
+        &__data
+            width: 900px
+
+    /* 
+     * Service */
+    .service
+        &__card
+            width: 237px
+
+        &__container
+            width: 700px
+
+        &__data
+            left: 1.5rem
+            bottom: 2rem
+
+        &__title
+            font-size: var(--h3-font-size)
+
+    /* 
+     * Experience */
+    .experience
+        &__content
+            margin: var(--mb-1) 0
+            column-gap: 3.5rem
+
+        &__overlay:nth-child(1)
+            width: 463px
+            margin-right: 7rem
+
+        &__overlay:nth-child(2)
+            width: 220px
+            top: 3rem
+
+    /* 
+     * Video */
+    .video
+        &__container
+            grid-template-columns: .7fr
+
+        &__description
+            padding: 0 8rem
+
+    /* 
+     * Footer */
+    .footer
+        &__rights
+            flex-direction: row
+            justify-content: space-between
+
+@media screen and (min-width: 1200px)
+    .container
+        max-width: 1024px
+
+    /* 
+     * Question */
+    .question
+        &__container
+            column-gap: 7rem
+
+    /* 
+     * Scroll */
+    .scrollup
+        right: 1.8rem
+
+    .show-scroll
+        bottom: 4.7rem
+
+/* * ========== For tall screens on mobiles y desktop ========== */
+@media screen and (min-height: 721px)
+    body
+        margin: 0
+
+    /* 
+     * Home */
+    .home
+        &__container,
+        &__img
+            height: 640px

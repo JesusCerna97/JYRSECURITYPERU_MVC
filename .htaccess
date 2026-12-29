@@ -1,0 +1,122 @@
+
+# BEGIN cPanel-generated php ini directives, do not edit
+# Manual editing of this file may result in unexpected behavior.
+# To make changes to this file, use the cPanel MultiPHP INI Editor (Home >> Software >> MultiPHP INI Editor)
+# For more information, read our documentation (https://go.cpanel.net/EA4ModifyINI)
+<IfModule php8_module>
+   php_value error_log "/home/jyrsecur/logs/php.error.log"
+   php_flag log_errors On
+</IfModule>
+<IfModule lsapi_module>
+   php_value error_log "/home/jyrsecur/logs/php.error.log"
+   php_flag log_errors On
+</IfModule>
+# END cPanel-generated php ini directives, do not edit
+
+# ===== URLs limpias + MVC =====
+Options -MultiViews -Indexes
+DirectoryIndex index.php index.html
+
+# ===== SEGURIDAD =====
+ServerSignature Off
+
+# Cabeceras de seguridad (requiere mod_headers; en cPanel viene activo)
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+    # HSTS (6 meses): los navegadores solo lo aplican cuando la visita llega por HTTPS
+    Header always set Strict-Transport-Security "max-age=15552000"
+    # Content-Security-Policy: solo permite cargar recursos de este sitio y de los servicios que usa:
+    #   Google reCAPTCHA / Maps / Fonts y el chat de Facebook Messenger
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https:; media-src 'self'; connect-src 'self' https://www.google.com https://www.recaptcha.net https://*.facebook.com https://*.facebook.net https://*.fbcdn.net; frame-src https://www.google.com https://www.recaptcha.net https://*.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+</IfModule>
+
+# Archivos sensibles: respaldos, bases de datos, logs, configuracion
+<FilesMatch "(\.(bak|old|orig|save|swp|sql|log|ini|inc|conf|sh|yml|yaml|lock|env)|~)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Archivos de compilacion (no deben ser publicos)
+<FilesMatch "^(package(-lock)?\.json|build\.mjs|dev-server\.mjs|config\.example\.php|ARQUITECTURA\.txt)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# ===== PAGINAS DE ERROR =====
+ErrorDocument 400 /errores/400.html
+ErrorDocument 403 /errores/403.html
+ErrorDocument 404 /errores/404.html
+ErrorDocument 500 /errores/500.html
+ErrorDocument 503 /errores/503.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+RewriteRule ^errores/ - [L]
+
+# S1) Solo metodos HTTP normales (bloquea TRACE, PUT, DELETE, etc.)
+RewriteCond %{REQUEST_METHOD} !^(GET|HEAD|POST|OPTIONS)$ [NC]
+RewriteRule ^ - [F]
+
+# S2) Escaneres y herramientas de ataque conocidas
+RewriteCond %{HTTP_USER_AGENT} (sqlmap|nikto|nessus|acunetix|netsparker|havij|dirbuster|gobuster|wpscan|masscan|zgrab|nmap|openvas|w3af|fimap|paros|jaeles|nuclei|ffuf|wfuzz|hydra|libwww-perl|python-urllib|morfeus|zmeu) [NC]
+RewriteRule ^ - [F]
+
+# S3) Rutas que buscan los bots (WordPress, phpMyAdmin, shells...). Este sitio no las usa.
+RewriteRule ^(wp-admin|wp-login\.php|wp-content|wp-includes|wp-json|xmlrpc\.php|phpmyadmin|pma|myadmin|administrator|phpinfo\.php|shell\.php|eval-stdin\.php|composer\.(json|lock))(/|$) - [NC,F]
+
+# S4) Archivos y carpetas ocultas (.git, .env, .svn ...), excepto .well-known (certificados SSL)
+RewriteRule (^|/)\.(?!well-known) - [F]
+
+# S5) Intentos de inyeccion en la URL (SQL, XSS, rutas ../, etc.)
+RewriteCond %{QUERY_STRING} (\.\./|\.\.%2f|%00|<script|%3Cscript|union(.*)select|base64_(en|de)code|eval\(|GLOBALS\[|_REQUEST\[|php://|data:text|javascript:|information_schema|etc/passwd|concat\() [NC]
+RewriteRule ^ - [F]
+
+# 0) Bloquear el acceso directo a las carpetas internas (la web solo usa URLs limpias)
+RewriteCond %{THE_REQUEST} \s/+(views(?!/(partials|sections)/[a-z0-9/_-]+\.html[\s?])|controllers|models|vendor|storage|config|security|src)(/|\s|\?) [NC]
+RewriteRule ^ - [F]
+
+# 1) /index e /index.html -> / (el inicio es index.html en la raiz del dominio)
+RewriteCond %{THE_REQUEST} \s/+index(\.html)?[\s?] [NC]
+RewriteRule ^ / [R=301,L]
+
+# 1b) Si entran con .html, redirigir a la URL limpia (menos los partials que carga el JS)
+RewriteCond %{THE_REQUEST} !\s/+views/(partials|sections)/ [NC]
+RewriteCond %{THE_REQUEST} \s/+(.+?)\.html[\s?] [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# 1c) /contacto.php (URL antigua) -> /contacto
+RewriteCond %{THE_REQUEST} \s/+contacto\.php[\s?] [NC]
+RewriteRule ^ /contacto [R=301,L]
+
+# 2) Inicio: / lo sirve index.html de la raiz (DirectoryIndex)
+
+# 3) /contacto -> controlador de contacto
+RewriteRule ^contacto/?$ controllers/contacto.php [L]
+
+# 4) /nosotros -> views/nosotros.html  |  /servicios/alarmas -> views/servicios/alarmas.html
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{DOCUMENT_ROOT}/views/$1.html -f
+RewriteRule ^(.+?)/?$ views/$1.html [L]
+</IfModule>
+
+# php -- BEGIN cPanel-generated handler, do not edit
+# Set the “ea-php84” package as the default “PHP” programming language.
+<IfModule mime_module>
+  AddHandler application/x-httpd-ea-php84 .php .php8 .phtml
+</IfModule>
+# php -- END cPanel-generated handler, do not edit

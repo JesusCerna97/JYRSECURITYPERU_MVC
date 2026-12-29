@@ -1,0 +1,40 @@
+/* --------------------
+ * SCROLL UP
+ * ------------------- */
+.scrollup
+    position: fixed
+    right: 1.8rem
+    bottom: -20%
+    background-color: var(--first-color-alt)
+    border-radius: 10%
+    padding: .5rem
+    display: flex
+    opacity: .9
+    z-index: var(--z-tooltip)
+    transition: .4s
+
+    &__icon
+        font-size: 1.2rem
+        color: var(--white-color)
+
+    &:hover
+        background-color: var(--first-color-second)
+        opacity: 1
+
+/*
+ * ========== Show scroll ========== */
+.show-scroll
+    bottom: 4.7rem
+
+/* --------------------
+ * SCROLL BAR
+ * ------------------- */
+::-webkit-scrollbar
+    width: .60rem
+    background-color: var(--scroll-bar-color)
+
+    &-thumb
+        background-color: var(--scroll-thumb-color)
+
+        &:hover
+            background-color: var(--text-color-light)

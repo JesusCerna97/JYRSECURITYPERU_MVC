@@ -1,0 +1,143 @@
+/* --------------------
+   * PAGINAS DE ERROR (400, 403, 404, 500, 503)
+   * Se enlaza directo desde /errores/*.html (no hace falta recompilar el CSS del sitio)
+   * ------------------- */
+.error {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: calc(var(--header-height) + 2rem) 1rem 3rem;
+    color: #E5E7EB;
+    background:
+        radial-gradient(ellipse at 50% 28%, hsla(var(--hue), 70%, 40%, .22), transparent 62%),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 44px),
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 44px),
+        #14171C;
+    overflow: hidden;
+}
+
+.error__inner {
+    max-width: 640px;
+}
+
+.error__code {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .03em;
+    margin: 0 0 .5rem;
+    font-family: var(--title-font);
+    font-weight: 700;
+    font-size: clamp(5.5rem, 24vw, 11rem);
+    line-height: 1;
+    letter-spacing: -.02em;
+    color: var(--first-color);
+}
+
+.error__lens {
+    width: .8em;
+    height: .8em;
+    flex: none;
+}
+
+.error__rec {
+    animation: error-blink 1.4s steps(2, start) infinite;
+}
+
+@keyframes error-blink {
+    to {
+        visibility: hidden;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .error__rec {
+        animation: none;
+    }
+}
+
+.error__title {
+    margin: 0 0 .75rem;
+    font-family: var(--title-font);
+    font-size: clamp(1.5rem, 5vw, 2.1rem);
+    color: #fff;
+}
+
+.error__text {
+    margin: 0 auto 2rem;
+    max-width: 46ch;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: #AEB4BD;
+}
+
+.error__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .75rem;
+    margin-bottom: 2.25rem;
+}
+
+.error__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .9rem 1.75rem;
+    border-radius: .5rem;
+    font-weight: var(--font-semi-bold);
+    font-size: 1rem;
+    transition: .3s;
+}
+
+.error__btn--primary {
+    background: var(--first-color);
+    color: #1F2329;
+}
+
+.error__btn--primary:hover {
+    background: var(--first-color-alt);
+    transform: translateY(-2px);
+}
+
+.error__btn--ghost {
+    border: 1px solid rgba(255, 255, 255, .28);
+    color: #fff;
+}
+
+.error__btn--ghost:hover {
+    border-color: var(--first-color);
+    color: var(--first-color);
+}
+
+.error__links-label {
+    margin: 0 0 .75rem;
+    font-size: .75rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #7C8591;
+}
+
+.error__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .6rem;
+}
+
+.error__links a {
+    padding: .45rem 1rem;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 999px;
+    font-size: .9rem;
+    color: #D1D5DB;
+    transition: .3s;
+}
+
+.error__links a:hover {
+    border-color: var(--first-color);
+    color: var(--first-color);
+}

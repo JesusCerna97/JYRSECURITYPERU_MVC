@@ -1,0 +1,184 @@
+/* * ========== For large devices ========== */
+@media screen and (min-width: 1024px) {
+    .container {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* 
+       * Home */
+    .home__container {
+        grid-template-rows: 2fr .5fr;
+    }
+
+    .home__info {
+        width: 328px;
+        grid-template-columns: 1fr 2fr;
+        column-gap: 2rem;
+    }
+
+    .home__info-title {
+        font-size: var(--normal-font-size);
+    }
+
+    .home__info-img {
+        width: 240px;
+    }
+
+    /* 
+       * About */
+    .about__img-one {
+        width: 230px;
+    }
+
+    .about__img-two {
+        width: 290px;
+    }
+
+    /* 
+       * Place */
+    .place__container {
+        gap: 3rem 2rem;
+    }
+
+    .place__container {
+        grid-template-columns: repeat(3, max-content);
+    }
+
+    .place__card,
+    .place__img {
+        height: 263px;
+        width: 290px;
+    }
+
+    .place__banner {
+        grid-template-columns: repeat(2, max-content);
+        margin-top: 3rem;
+        gap: 2rem;
+    }
+
+    .place__banner-card,
+    .place__banner-img {
+        width: 455px;
+        height: 250px;
+    }
+
+    /* 
+       * Steps */
+    .steps__container {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .steps__bg {
+        padding: 3.5rem 2.5rem;
+    }
+
+    .steps__card-title {
+        font-size: var(--normal-font-size);
+    }
+
+    /* 
+       * Contact Us */
+    .contact-us__container {
+        column-gap: 6rem;
+        grid-template-columns: 3fr 1.5fr 1.25fr;
+    }
+
+    /* 
+       * Question */
+    .question__img {
+        width: 320px;
+    }
+
+    /* 
+       * Maps */
+    .maps__data {
+        width: 900px;
+    }
+
+    /* 
+       * Service */
+    .service__card {
+        width: 237px;
+    }
+
+    .service__container {
+        width: 700px;
+    }
+
+    .service__data {
+        left: 1.5rem;
+        bottom: 2rem;
+    }
+
+    .service__title {
+        font-size: var(--h3-font-size);
+    }
+
+    /* 
+       * Experience */
+    .experience__content {
+        margin: var(--mb-1) 0;
+        column-gap: 3.5rem;
+    }
+
+    .experience__overlay:nth-child(1) {
+        width: 463px;
+        margin-right: 7rem;
+    }
+
+    .experience__overlay:nth-child(2) {
+        width: 220px;
+        top: 3rem;
+    }
+
+    /* 
+       * Video */
+    .video__container {
+        grid-template-columns: .7fr;
+    }
+
+    .video__description {
+        padding: 0 8rem;
+    }
+
+    /*
+       * Sponsors */
+    .sponsor__container {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    .sponsor__img {
+        width: 12rem;
+    }
+
+    /* 
+       * Footer */
+    .footer__rights {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+}
+
+@media screen and (min-width: 1200px) {
+    .container {
+        max-width: 1024px;
+    }
+
+    /* 
+       * Question */
+    .question__container {
+        column-gap: 7rem;
+    }
+
+    /* 
+       * Scroll */
+    .scrollup {
+        right: 1.8rem;
+    }
+
+    .show-scroll {
+        bottom: 5.25rem;
+    }
+}
+

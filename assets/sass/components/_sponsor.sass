@@ -1,0 +1,18 @@
+/* --------------------
+ * SPONSORS 
+ * ------------------- */
+.sponsor
+    &__container
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr))
+        justify-items: center
+        align-items: center
+        row-gap: 3.5rem
+        padding-bottom: 40px
+
+    &__content:hover &__img
+        filter: invert(0.1)
+
+    &__img
+        width: 90px
+        filter: invert(0.5)
+        transition: var(--img-transition)

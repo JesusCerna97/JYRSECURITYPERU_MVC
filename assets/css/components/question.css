@@ -1,0 +1,37 @@
+/* --------------------
+   * QUESTIONS 
+   * ------------------- */
+.question__container {
+    row-gap: 2rem;
+}
+
+.question__img {
+    width: 280px;
+    justify-self: center;
+}
+
+.question__title {
+    margin-bottom: var(--mb-1);
+}
+
+.question__description {
+    margin-bottom: var(--mb-2);
+}
+
+.question__details {
+    display: grid;
+    row-gap: 1rem;
+    margin-bottom: var(--mb-2-5);
+}
+
+.question__details-description {
+    display: inline-flex;
+    column-gap: .5rem;
+}
+
+.question__details-icon {
+    font-size: 1rem;
+    color: var(--first-color);
+    margin-top: .15rem;
+}
+

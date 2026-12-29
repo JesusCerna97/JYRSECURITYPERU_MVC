@@ -1,0 +1,498 @@
+================================================================================
+ ARQUITECTURA - JYR SECURITY PERU
+ (version completa: sitio, formulario, correos, reCAPTCHA, errores, seguridad)
+================================================================================
+
+ INDICE
+   1. Que hace el proyecto
+   2. Principios
+   3. Estructura de carpetas
+   4. Flujo de las paginas
+   5. Formulario de contacto (paso a paso)
+   6. Correos (al equipo y respuesta automatica al cliente)
+   7. reCAPTCHA Enterprise
+   8. Paginas de error
+   9. Configuracion (config/config.php)
+  10. Seguridad
+  11. Compilacion y servidor local (npm)
+  12. Registro de eventos (seguridad.log)
+  13. Subida al hosting
+  14. Si algo falla
+  15. De donde salio cada archivo
+  16. Pendiente / a tener en cuenta
+
+--------------------------------------------------------------------------------
+ 1. QUE HACE EL PROYECTO
+--------------------------------------------------------------------------------
+ Sitio web corporativo de J & R Security Peru (https://jyrsecurityperu.com):
+ seguridad electronica, electricidad y servicios digitales.
+
+ PAGINAS PUBLICAS
+   - Inicio (index.html), Nosotros, Servicios (alarmas, camaras de vigilancia,
+     cercos electricos, electricidad, instalacion, mantenimiento, sistema de
+     tierra, servicio digital y sus subpaginas), Marcas, Contacto.
+   - Politica de cookies, politica de privacidad, terminos y condiciones.
+   - Aviso de cookies, boton de WhatsApp, boton de subir, animaciones al hacer
+     scroll, carrusel de servicios, video, contador de anos de experiencia.
+   - URLs limpias: /nosotros, /servicios/alarmas, /contacto ...
+
+ FORMULARIO DE CONTACTO (/contacto)
+   - Se envia SIN recargar la pagina (fetch/AJAX): el visitante ve "Enviando...",
+     y el aviso de exito o error aparece en el mismo lugar, sin saltar al inicio.
+   - Guarda el mensaje en MySQL (tabla "mail").
+   - Envia un correo con diseno propio a cotizaciones@ y ventas@ (Reply-To = el visitante).
+   - Envia una respuesta automatica de confirmacion al cliente
+     ("Recibimos tu mensaje").
+   - Protegido contra bots y spam: reCAPTCHA Enterprise, token CSRF, campo trampa,
+     tiempo minimo, limite por IP, limites de contenido y anti-inyeccion.
+   - Si el visitante no tiene JavaScript, el formulario sigue funcionando de la
+     forma clasica (con recarga).
+
+ PAGINAS DE ERROR PROPIAS
+   - 400, 403, 404, 500 y 503, con el diseno del sitio (carpeta errores/).
+
+ SEGURIDAD DEL SERVIDOR (.htaccess)
+   - Cabeceras de seguridad, bloqueo de escaneres y rutas de bots, bloqueo de
+     carpetas internas y de archivos sensibles, solo metodos HTTP normales.
+
+ HERRAMIENTAS DE DESARROLLO
+   - CSS y JS modulares compilados con esbuild (npm run build).
+   - Servidor local con las mismas URLs limpias (npm start), que ademas SIMULA el
+     envio del formulario para poder probar la parte visual sin PHP.
+
+--------------------------------------------------------------------------------
+ 2. PRINCIPIOS
+--------------------------------------------------------------------------------
+ - Las paginas son HTML (no PHP). Solo contacto usa PHP, porque envia datos.
+ - Arquitectura MVC ligera: vistas (views/), controlador (controllers/),
+   modelos (models/) y seguridad aparte (security/).
+ - Las URLs publicas son limpias y estables.
+ - CSS y JS en modulos; el HTML solo carga dos archivos compilados.
+ - Las claves NO estan en el codigo: viven en config/config.php (carpeta bloqueada
+   desde la web y excluida de git).
+ - Las partes comunes (cabecera, pie, WhatsApp...) son "partials" HTML reutilizables.
+
+--------------------------------------------------------------------------------
+ 3. ESTRUCTURA DE CARPETAS
+--------------------------------------------------------------------------------
+
+ JYRSECURITYPERU/
+ |-- index.html                INICIO (se edita directamente)
+ |-- .htaccess                 URLs limpias, seguridad, ErrorDocument, rutas a
+ |                             views/ y controllers/
+ |-- .user.ini / php.ini       (cPanel, no editar a mano)
+ |-- .gitignore                excluye node_modules, config.php, logs y ratelimit
+ |
+ |-- views/                    VISTAS (HTML)
+ |   |-- nosotros.html, servicios.html, marcas.html
+ |   |-- politica-de-cookie.html, politica-de-privacidad.html,
+ |   |   terminos-y-condiciones.html
+ |   |-- contacto.php          (HTML del formulario; unico con PHP en la vista:
+ |   |                          muestra $errors, $sent y los valores)
+ |   |-- servicios/            (alarmas, camaras-de-vigilancia, cercos-electricos,
+ |   |   |                      electricidad, instalacion, mantenimiento,
+ |   |   |                      sistema-de-tierra, servicio-digital y subcarpetas)
+ |   |   |-- servicio-alarmas/
+ |   |   |-- servicio-electricidad/
+ |   |   |-- servicios-de-sistema-de-tierra/
+ |   |   `-- servicios-digitales/
+ |   |-- sections/             secciones del inicio y de otras paginas (home, about,
+ |   |                         service, experience, video, nosotros, marcas...)
+ |   `-- partials/             piezas comunes: head, header, footer, whatsapp,
+ |                             scroll-up, cookie-banner, contact-us, page-hero,
+ |                             sponsors, scripts
+ |                             (assets/js/load-partials.js las inserta en cada pagina)
+ |
+ |-- controllers/
+ |   `-- contacto.php          recibe el POST, valida, verifica reCAPTCHA, llama al
+ |                             modelo, envia los correos y responde (JSON o vista)
+ |
+ |-- models/
+ |   |-- database.php          conexion MySQL
+ |   |-- contacto.php          guardarMensaje(): INSERT en la tabla "mail"
+ |   `-- correo.php            correo al equipo + respuesta automatica al cliente
+ |                             (PHPMailer/SMTP, plantillas HTML con estilos en linea)
+ |
+ |-- security/
+ |   |-- seguridad.php         sesion segura, CSRF, limite por IP, logs, esc(),
+ |   |                         esPeticionAjax(), responderJson(), redirigirConExito()
+ |   `-- recaptcha.php         verificacion en el servidor (Enterprise o clasico)
+ |
+ |-- config/                   [bloqueada desde la web]
+ |   |-- config.php            claves reales (BD, correo, reCAPTCHA, limites)
+ |   `-- config.example.php    plantilla sin claves
+ |
+ |-- errores/                  PAGINAS DE ERROR: 400.html 403.html 404.html
+ |                             500.html 503.html
+ |
+ |-- vendor/PHPMailer/         libreria PHPMailer
+ |-- storage/                  [bloqueada] logs/seguridad.log y ratelimit/
+ |                             (se crean solos)
+ |
+ |-- package.json, build.mjs   compilacion (esbuild)
+ |-- dev-server.mjs            servidor local de prueba (npm start)
+ |
+ `-- assets/                   ARCHIVOS PUBLICOS
+     |-- dist/                 COMPILADO (lo que carga el HTML):
+     |                         styles.min.css y main.min.js
+     |-- css/                  (codigo fuente modular)
+     |   |-- styles.css        INDICE: solo @import de los modulos
+     |   |-- base/             fonts, variables, base (reset)
+     |   |-- layout/           layout (section, container, grid)
+     |   |-- components/       un archivo por componente (header, nav, home, about,
+     |   |                     service, contact, footer, cookie, ...)
+     |   |-- responsive/       small, medium, large, tall-screens
+     |   |-- vendor/           swiper-bundle.min.css
+     |   `-- error.css         estilos de errores/ (NO va en el compilado)
+     |-- js/                   (codigo fuente modular)
+     |   |-- main.js           ENTRADA: importa e inicia modulos
+     |   |-- load-partials.js  inserta los partials en cada pagina (no se compila)
+     |   |-- modules/          menu, header-scroll, swiper-service, video,
+     |   |                     active-link, experience-years, scroll-up,
+     |   |                     scroll-reveal, cookie, contact-form
+     |   `-- vendor/           scrollreveal.min.js, swiper-bundle.min.js
+     |-- img/                  imagenes e iconos
+     |   `-- email/logo-email.png   logo PNG para los correos (ver seccion 6)
+     |-- video/  plugin/  sass/
+
+--------------------------------------------------------------------------------
+ 4. FLUJO DE LAS PAGINAS
+--------------------------------------------------------------------------------
+ /               -> index.html (raiz; lo sirve el hosting por DirectoryIndex)
+ /index e /index.html --301--> /
+ /nosotros       --.htaccess--> views/nosotros.html
+ /servicios/alarmas --.htaccess--> views/servicios/alarmas.html
+ /contacto       --.htaccess--> controllers/contacto.php
+ Cualquier URL inexistente -> 404 -> errores/404.html (ver seccion 8)
+
+ Cada pagina HTML carga:  /assets/dist/styles.min.css  y  /assets/dist/main.min.js
+ y tiene contenedores (<div id="header">, "footer", "whatsapp"...) que
+ assets/js/load-partials.js rellena con los partials de views/partials y
+ views/sections.
+
+--------------------------------------------------------------------------------
+ 5. FORMULARIO DE CONTACTO (paso a paso)
+--------------------------------------------------------------------------------
+ EN EL NAVEGADOR (assets/js/modules/contact-form.js, compilado en main.min.js)
+   1. El visitante llena correo, asunto y mensaje y pulsa "Enviar Mensaje".
+   2. El JS valida los campos. Si hay errores, los muestra y NO envia nada.
+   3. El boton pasa a "Enviando..." (evita el doble clic).
+   4. Se pide a Google un token de reCAPTCHA (grecaptcha.enterprise.execute,
+      accion "submit").
+   5. Se envia todo por fetch a /contacto (POST, cabecera X-Requested-With).
+   6. Segun la respuesta JSON:
+        ok:true   -> aviso verde "Gracias por enviar tu mensaje", campos vacios,
+                     y se guarda un token CSRF nuevo para poder enviar otro mensaje.
+        ok:false  -> aviso rojo con los errores del servidor.
+        sin JSON  -> aviso "No pudimos conectar con el servidor..." y el detalle
+                     (estado HTTP, redireccion) queda en la consola (F12).
+   7. La pagina nunca recarga ni sube a la cabecera; solo se desplaza al aviso.
+
+ EN EL SERVIDOR (controllers/contacto.php), en este orden
+   1. Sesion segura y token CSRF.            Falla -> "Tu sesion expiro..."
+   2. Campo trampa (honeypot).               Si un bot lo llena: se simula exito
+                                             y NO se envia nada.
+   3. Tiempo minimo de llenado (3 s).
+   4. Limite por IP (5 envios por hora).
+   5. Validacion de campos y limites de contenido (correo<=254, asunto<=150,
+      mensaje<=3000, maximo 2 enlaces).
+   6. reCAPTCHA Enterprise (ver seccion 7). Con 'enforce' => true, si falla NO se
+      envia el mensaje.
+   7. models/database.php + models/contacto.php: INSERT en la tabla "mail".
+   8. models/correo.php: correo al equipo (cotizaciones@ y ventas@).
+   9. Si el paso 8 salio bien: respuesta automatica al cliente (best effort).
+  10. redirigirConExito(): responde JSON {ok:true, csrf} si vino por fetch; si no
+      (sin JavaScript), redireccion 303 a /contacto con el aviso de exito.
+ Todas las respuestas JSON salen con HTTP 200; el resultado va en el campo "ok".
+ Los errores tecnicos (SMTP, MySQL) nunca se muestran al visitante: quedan en
+ storage/logs/seguridad.log.
+
+--------------------------------------------------------------------------------
+ 6. CORREOS
+--------------------------------------------------------------------------------
+ A) CORREO AL EQUIPO (models/correo.php -> enviarCorreoContacto)
+    - Para: cotizaciones@jyrsecurityperu.com y ventas@jyrsecurityperu.com
+    - Asunto: "[Web] <asunto del visitante>"   (sirve para filtrar)
+    - Reply-To: el correo del visitante (al responder, le escribes a el)
+    - Diseno HTML: encabezado grafito con el logo, avatar con la inicial, asunto
+      destacado, mensaje en tarjeta (los enlaces son clicables), boton "Responder
+      ahora", franja con canal / enviado a / IP, y pie con la marca.
+    - Se adapta al celular y al modo oscuro. Incluye version en texto plano.
+
+ B) RESPUESTA AUTOMATICA AL CLIENTE (enviarRespuestaAutomatica)
+    - Para: el correo que escribio el visitante.
+    - Asunto: "Recibimos tu mensaje | J & R Security Perú"
+    - Contenido: confirmacion, asunto de su consulta y fecha, "Que sigue" en tres
+      pasos, boton a la web y nota "si no fuiste tu, ignoralo".
+    - NO repite el texto del mensaje (evita que el formulario sirva para enviar
+      texto arbitrario a terceros).
+    - Cabeceras Auto-Submitted y X-Auto-Response-Suppress (evita bucles con
+      autorespondedores). Reply-To = cotizaciones@.
+    - Si falla, no afecta al envio principal: solo queda "autorespuesta_fallida"
+      en el log. Se apaga con 'auto_reply' => false en config.php.
+
+ C) LOGO EN LOS CORREOS
+    - Los correos NO pueden usar SVG: se usa assets/img/email/logo-email.png
+      (PNG con "SECURITY" en blanco, para el encabezado oscuro).
+    - Se incrusta dentro del correo (cid:), asi se ve aunque el cliente bloquee
+      imagenes remotas. Si el archivo no existe o no se puede leer, usa la URL
+      publica https://jyrsecurityperu.com/assets/img/email/logo-email.png y
+      anota "logo_no_incrustado" en el log.
+
+ D) CONEXION SMTP: servidor, puerto 465 (SSL), usuario y clave en config.php
+    ('mail'). El remitente visible es no-reply@jyrsecurityperu.com.
+
+--------------------------------------------------------------------------------
+ 7. RECAPTCHA ENTERPRISE
+--------------------------------------------------------------------------------
+ - En la pagina (views/contacto.php): carga recaptcha/enterprise.js cuando
+   'method' => 'assessment'. Con cualquier otro valor usa el reCAPTCHA clasico
+   (api.js). La palabra debe escribirse exactamente: assessment
+ - En el servidor (security/recaptcha.php): crea una evaluacion en
+   recaptchaenterprise.googleapis.com usando project_id, api_key y site_key.
+   La clave de API se envia en cabecera (no en la URL).
+ - El resultado se normaliza a: success, score, action, error-codes, reasons.
+ - El mensaje pasa si: el token es valido, la accion es exactamente "submit" y
+   el puntaje es >= min_score (0.5 por defecto).
+ - 'enforce' => true : si no pasa, el mensaje NO se envia.
+   'enforce' => false: solo se anota en el log (modo de observacion).
+ - Si Google no responde (sin red) el comportamiento depende de 'enforce'.
+ - Requisitos en Google Cloud: reCAPTCHA Enterprise API habilitada en el
+   proyecto, clave de API con permiso para esa API (conviene restringirla), y los
+   dominios jyrsecurityperu.com y www.jyrsecurityperu.com en la clave.
+ - Errores tipicos en el log: api_PERMISSION_DENIED:SERVICE_DISABLED (falta
+   habilitar la API), api_INVALID_ARGUMENT:API_KEY_INVALID (clave mal copiada),
+   sin_token (el navegador no obtuvo token: dominio no permitido o script
+   bloqueado), razones:AUTOMATION (Google lo considera bot).
+
+--------------------------------------------------------------------------------
+ 8. PAGINAS DE ERROR
+--------------------------------------------------------------------------------
+ errores/400.html  Solicitud no valida
+ errores/403.html  Acceso restringido
+ errores/404.html  Pagina no encontrada
+ errores/500.html  Algo salio mal de nuestro lado
+ errores/503.html  Estamos en mantenimiento
+
+ - Usan el mismo header y footer del sitio (partials), y assets/css/error.css
+   (enlazado directo: no hace falta recompilar).
+ - Diseno: fondo oscuro, numero de error en amarillo con un lente de camara en
+   lugar del cero, botones "Ir al inicio" y "Contactanos" y accesos rapidos.
+ - Llevan noindex (no se indexan en Google).
+ - Se activan con estas lineas del .htaccess:
+       ErrorDocument 400 /errores/400.html   (y 403, 404, 500, 503)
+       RewriteRule ^errores/ - [L]
+   La regla RewriteRule evita que las reglas de seguridad bloqueen la propia
+   pagina de error (sin ella, un 403 se veria como texto plano).
+ - Cuando salen: 404 = URL inexistente; 403 = reglas de seguridad (escaneres,
+   /wp-login.php, /config/, archivos sensibles, inyecciones, carpetas sin indice);
+   500 = fallo del servidor/PHP o .htaccess mal escrito; 400 = peticion mal formada;
+   503 = limite de recursos o mantenimiento.
+ - Los errores del formulario NO usan estas paginas: se muestran dentro del
+   propio formulario.
+
+--------------------------------------------------------------------------------
+ 9. CONFIGURACION (config/config.php; plantilla en config.example.php)
+--------------------------------------------------------------------------------
+ 'db'        host, user, pass, name           conexion MySQL
+ 'mail'      host, port, user, pass           SMTP
+             from, from_name                  remitente visible
+             to                               destinatarios [correo, nombre]
+             auto_reply                       true/false (confirmacion al cliente;
+                                              si no existe, queda activada)
+             auto_reply_name                  (opcional) nombre visible de la
+                                              respuesta automatica
+ 'recaptcha' site_key                         clave publica (va en el HTML)
+             secret                           solo para el reCAPTCHA clasico
+             method                           'assessment' = Enterprise
+             project_id, api_key              proyecto y clave de Google Cloud
+             enforce                          true = bloquea / false = solo avisa
+             min_score                        0.5 (mas bajo = menos estricto)
+ 'security'  rate_max (5), rate_window (3600 s), min_seconds (3), max_links (2),
+             proxy_header ('' o 'HTTP_CF_CONNECTING_IP' si usas Cloudflare)
+
+--------------------------------------------------------------------------------
+ 10. SEGURIDAD
+--------------------------------------------------------------------------------
+ A) FORMULARIO DE CONTACTO (contra bots y spam)
+    1. Token CSRF ........... rechaza envios que no vienen de tu propia pagina; se
+                              renueva tras cada envio por fetch
+    2. Campo trampa ......... un bot lo llena; se simula exito y NO se envia
+    3. Tiempo minimo ........ envios en menos de 3 segundos se rechazan
+    4. Limite por IP ........ maximo 5 envios por hora por IP
+    5. reCAPTCHA Enterprise . puntaje minimo y accion verificada en el servidor
+    6. Limites de contenido . correo<=254, asunto<=150, mensaje<=3000, max. 2 enlaces
+    7. Anti-inyeccion ....... se escapa todo lo que se muestra (XSS) y el contenido
+                              de los correos; se limpian saltos de linea del asunto
+                              (Bcc falsos)
+    8. Errores ocultos ...... el visitante no ve errores tecnicos de SMTP/PHP/MySQL
+    9. Anti-abuso de correo . la respuesta automatica no repite el mensaje y marca
+                              el correo como automatico
+   10. Sesion .............. cookie de sesion HttpOnly, SameSite=Lax y Secure en HTTPS,
+                              modo estricto y solo por cookies
+
+ B) SERVIDOR (.htaccess)
+    - Cabeceras: Content-Security-Policy, X-Frame-Options, X-Content-Type-Options,
+      Referrer-Policy, Permissions-Policy y HSTS
+    - La politica CSP permite el fetch del formulario (connect-src 'self') y los
+      dominios de Google reCAPTCHA
+    - Solo metodos GET, HEAD, POST y OPTIONS
+    - Bloqueo de escaneres (sqlmap, nikto, nmap, etc.) y de rutas que buscan los
+      bots (wp-login, xmlrpc, phpmyadmin, .env, .git ...)
+    - Bloqueo de URLs con intentos de inyeccion (SQL, XSS, ../)
+    - Carpetas internas bloqueadas: views, controllers, models, config, security,
+      vendor, storage. Archivos .sql .log .bak .ini .env ... tambien
+      (las paginas de error se sirven aparte, ver seccion 8)
+    - assets/.htaccess: en assets/ no se puede ejecutar PHP ni otros scripts
+    - Sin listado de carpetas y sin firma del servidor
+
+ C) CODIGO Y LIBRERIAS
+    - Claves fuera del codigo: config/config.php (carpeta bloqueada, en .gitignore)
+    - jQuery 3.7.1 y moment 2.30.1
+    - Iconos (Boxicons, Remixicon) alojados en el proyecto, sin CDN externos
+    - Enlaces target="_blank" con rel="noopener noreferrer"
+    - reCAPTCHA solo se carga en /contacto
+
+ D) LO QUE EL CODIGO NO PUEDE HACER (hazlo en el hosting)
+    1. CAMBIA las claves que se compartieron fuera del servidor (contrasena de
+       MySQL, del correo SMTP y la API key de Google). Luego actualiza config.php.
+       A la API key restringela a "reCAPTCHA Enterprise API".
+    2. Activa Cloudflare (plan gratis). Si lo usas, en config.php pon
+       'proxy_header' => 'HTTP_CF_CONNECTING_IP'.
+    3. En cPanel: ModSecurity / Imunify360 si el hosting lo ofrece, AutoSSL (HTTPS),
+       copias de seguridad y verificacion en dos pasos (2FA).
+    4. Contrasenas distintas y fuertes en cPanel, FTP y correo. Manten PHP al dia.
+    5. Revisa seguridad.log de vez en cuando.
+    6. Ninguna medida garantiza proteccion total; esto reduce mucho el riesgo.
+
+--------------------------------------------------------------------------------
+ 11. COMPILACION Y SERVIDOR LOCAL (npm + esbuild)
+--------------------------------------------------------------------------------
+ El HTML carga SOLO dos archivos compilados:
+     /assets/dist/styles.min.css   <- junta los modulos CSS (minificado)
+     /assets/dist/main.min.js      <- junta main.js + modules/*.js (minificado)
+ Recompila siempre que edites css/ o js/ (incluido modules/contact-form.js):
+
+     npm install        (una sola vez; crea node_modules)
+     npm run build      (compila una vez)
+     npm run watch      (recompila al guardar)
+     npm start          (compila y abre el sitio en http://localhost:3000)
+
+ Ejecuta los comandos DENTRO de la carpeta donde estan package.json e index.html.
+
+ SERVIDOR LOCAL (dev-server.mjs)
+   - Sirve las paginas con las mismas URLs limpias que el .htaccess.
+   - Node NO ejecuta PHP: el envio del formulario se SIMULA. Responde en JSON con
+     las mismas validaciones y textos que el controlador, tras una pausa de 0,7 s
+     para ver el estado "Enviando...".
+        datos validos ........ aviso verde de exito
+        correo mal escrito ... aviso rojo "correo valido"
+        campos vacios ........ aviso rojo "complete todos los campos"
+        asunto "fallo" ....... aviso rojo de error de envio (para probarlo)
+   - Prueba la parte visual y de JavaScript. NO guarda en la base de datos ni
+     envia correos: eso solo se comprueba en el hosting (o con PHP/XAMPP).
+   - Las paginas de error se ven abriendo /errores/404.html directamente.
+
+--------------------------------------------------------------------------------
+ 12. REGISTRO DE EVENTOS (storage/logs/seguridad.log)
+--------------------------------------------------------------------------------
+ Una linea por evento: fecha | IP | evento | navegador. Solo se escribe cuando
+ algo falla o es sospechoso. Eventos:
+   csrf_invalido ............ token vencido (pagina muy vieja) o envio ajeno
+   honeypot ................. bot que lleno el campo trampa
+   envio_muy_rapido ......... menos de 3 segundos entre abrir y enviar
+   limite_excedido .......... mas de 5 envios por hora desde la misma IP
+   exceso_de_enlaces ........ mas de 2 enlaces en el mensaje
+   recaptcha_fallido:... .... incluye el motivo, score, accion y razones
+   error_interno:... ........ fallo de MySQL u otro error de PHP (motivo exacto)
+   correo_fallido:... ....... fallo del SMTP al enviar al equipo (motivo exacto)
+   autorespuesta_fallida:.... fallo al enviar la confirmacion al cliente
+   logo_no_incrustado ....... el PNG del logo no se pudo adjuntar (se usa la URL)
+ Errores de PHP: logs/php.error.log de tu cuenta de cPanel (configurado en .user.ini).
+ Borrar el contenido del log es seguro: se vuelve a llenar solo.
+
+--------------------------------------------------------------------------------
+ 13. SUBIDA AL HOSTING (cPanel)
+--------------------------------------------------------------------------------
+ Sube TODO el contenido de la carpeta a public_html (index.html y .htaccess deben
+ quedar directamente dentro de public_html).
+
+ NO subir: node_modules/, package.json, package-lock.json, build.mjs,
+ dev-server.mjs, config/config.example.php, .vscode/, ARQUITECTURA.txt (opcional).
+
+ Despues de editar css/ o js/: npm run build y subir assets/dist/.
+
+ Archivos que dependen unos de otros (subelos juntos al cambiar el formulario):
+   controllers/contacto.php + security/seguridad.php + security/recaptcha.php +
+   models/correo.php + views/contacto.php + assets/dist/main.min.js
+   (y assets/img/email/logo-email.png para el logo de los correos).
+ Si subes solo algunos, el formulario puede responder con la version anterior
+ y salir "No pudimos conectar con el servidor".
+
+--------------------------------------------------------------------------------
+ 14. SI ALGO FALLA
+--------------------------------------------------------------------------------
+ - "No pudimos conectar con el servidor para enviar tu mensaje": el navegador no
+   recibio JSON. Casi siempre es una subida incompleta (PHP viejo con JS nuevo).
+   Revisa que los archivos de la seccion 13 esten subidos, limpia la cache
+   (Ctrl+F5) y mira F12 > Consola ("Contacto: respuesta inesperada...").
+ - "No se pudo enviar el mensaje en este momento...": fallo del SMTP. Mira
+   correo_fallido en seguridad.log (credenciales, puerto, servidor).
+ - "No se pudo procesar tu solicitud...": error interno (casi siempre la base de
+   datos). Mira error_interno en seguridad.log (ej.: Access denied = contrasena
+   de MySQL).
+ - "No pudimos verificar que eres una persona" a clientes reales: revisa
+   recaptcha_fallido en seguridad.log. Mientras lo corriges pon
+   'enforce' => false, o baja 'min_score' (ej. 0.3).
+ - La pagina de contacto carga api.js en vez de enterprise.js: 'method' esta mal
+   escrito en config.php (debe ser exactamente assessment) o no se subio config.php.
+ - El correo llega sin logo: falta subir assets/img/email/logo-email.png.
+ - Un error 403 en texto plano (sin diseno): falta la regla
+   RewriteRule ^errores/ - [L] en el .htaccess.
+ - Todo el sitio da 500 despues de editar el .htaccess: restaura la copia anterior;
+   suele ser una linea mal escrita.
+ - El chat de Facebook o el mapa no cargan: revisa la consola; si aparece
+   "Refused to ... Content Security Policy", agrega ese dominio a la linea
+   Content-Security-Policy del .htaccess.
+ - Prueba tus cabeceras en https://securityheaders.com
+
+--------------------------------------------------------------------------------
+ 15. DE DONDE SALIO CADA ARCHIVO
+--------------------------------------------------------------------------------
+  index.html                            -> se queda en la raiz
+  nosotros.html, servicios.html, ...    -> views/
+  contacto.php (parte HTML)             -> views/contacto.php
+  contacto.php (parte PHP)              -> controllers/contacto.php
+  contacto.php (INSERT)                 -> models/contacto.php
+  data/database.php                     -> models/database.php
+  PHPMailer/                            -> vendor/PHPMailer/
+  assets/css/styles.css                 -> assets/css/{base,layout,components,responsive}
+  assets/js/main.js                     -> assets/js/main.js + assets/js/modules/*
+  scrollup / scroll-reveal / cookie     -> modules/scroll-up.js, scroll-reveal.js, cookie.js
+  scrollreveal / swiper (js y css)      -> assets/js/vendor, assets/css/vendor
+  Agregados despues:
+  envio sin recarga (fetch)             -> assets/js/modules/contact-form.js
+  respuesta JSON y CSRF por fetch       -> security/seguridad.php
+  verificacion reCAPTCHA Enterprise     -> security/recaptcha.php
+  correos HTML y respuesta automatica   -> models/correo.php
+  logo para correos                     -> assets/img/email/logo-email.png
+  paginas de error                      -> errores/*.html + assets/css/error.css
+  simulacion del formulario en local    -> dev-server.mjs
+
+--------------------------------------------------------------------------------
+ 16. PENDIENTE / A TENER EN CUENTA
+--------------------------------------------------------------------------------
+  - La politica CSP mantiene 'unsafe-inline' porque las paginas tienen scripts y
+    estilos dentro del HTML. Para quitarlo habria que moverlos a archivos .js/.css.
+  - Google Fonts, reCAPTCHA y el chat de Facebook Messenger se cargan desde sus
+    servidores.
+  - assets/img/image/electricidad-img-3.png no existe (ya faltaba antes);
+    la usa views/servicios/electricidad.html.
+  - La carpeta assets/sass puede estar desactualizada respecto al CSS.
+  - Las URLs limpias (/nosotros) y el formulario necesitan Apache/PHP; el CSS y
+    el JS compilados si funcionan abriendo el HTML con doble clic.
+  - Para dar mas cobertura a errores poco frecuentes (401, 405, 408, 414, 502, 504)
+    habria que agregar mas paginas y lineas ErrorDocument.
+  - Las correcciones de seguridad de la seccion 10-D (cambiar claves, restringir
+    la API key, Cloudflare, 2FA) dependen de ti en el hosting y en Google Cloud.
+================================================================================

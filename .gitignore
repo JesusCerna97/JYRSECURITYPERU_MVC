@@ -1,0 +1,28 @@
+# --- Dependencias (se regeneran con: npm install) ---
+node_modules/
+
+# --- CLAVES Y CONFIGURACION PRIVADA (NUNCA subir) ---
+config/config.php
+.env
+.env.*
+
+# --- Registros y datos que genera el servidor ---
+storage/logs/*.log
+storage/ratelimit/
+security/diagnostico-inicio-sesion.txt
+*.log
+
+# --- Editor y sistema operativo ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Copias y paquetes ---
+*.zip
+*.bak
+*.sql
+
+# --- Archivos propios del hosting (rutas de tu cuenta de cPanel) ---
+.user.ini
+php.ini

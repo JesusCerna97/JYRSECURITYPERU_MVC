@@ -1,0 +1,70 @@
+/* --------------------
+   * MEDIAQUERIES
+   * ------------------- */
+/* * ========== For small devices ========== */
+@media screen and (max-width: 340px) {
+
+    /* 
+       * Place */
+    .place__container {
+        grid-template-columns: max-content;
+        justify-content: center;
+    }
+
+    .place__banner-card,
+    .place__banner-img {
+        width: 100px;
+        height: 250px;
+    }
+
+    /* 
+       * Steps */
+    .steps__bg {
+        padding: 2rem 1rem;
+    }
+
+    .steps__card {
+        padding: 1.5rem;
+    }
+
+    /* 
+       * Experience */
+    .experience__content {
+        padding: 0;
+    }
+
+    .experience__overlay:nth-child(1) {
+        width: 190px;
+    }
+
+    .experience__overlay:nth-child(2) {
+        width: 80px;
+    }
+
+    /* 
+       * Contact Us */
+    .contact-us__bg {
+        padding: 2rem 1rem;
+    }
+
+    /* 
+       * Home */
+    .home__info {
+        width: 190px;
+        padding: 1rem;
+    }
+
+    /* 
+       * Maps */
+    .maps__data {
+        width: 400px;
+    }
+
+    /* 
+       * Experience & Video */
+    .experience__img,
+    .video__container {
+        padding: 0;
+    }
+}
+

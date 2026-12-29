@@ -1,0 +1,61 @@
+/* --------------------
+ * COOKIE 
+ * ------------------- */
+.wrapper
+    position: fixed
+    bottom: 50px
+    margin-bottom: 28px
+    left: -370px
+    max-width: 345px
+    width: 100%
+    background: var(--first-color-light)
+    border-radius: 8px
+    padding: 15px 25px 22px
+    z-index: 100
+    transition: left 0.4s ease
+
+    &.show
+        left: 20px
+
+    & header
+        display: flex
+        align-items: center
+        column-gap: 15px
+
+    & .data
+        margin-top: 16px
+
+        & p
+            color: black
+            font-size: var(--small-font-size)
+
+    & .buttons
+        margin-top: 16px
+        width: 100%
+        display: flex
+        align-items: center
+        justify-content: space-between
+
+header
+    & .cookie__logo-icon
+        color: black
+        font-size: 32px
+
+    & h2
+        color: black
+        font-weight: 500
+
+.buttons .button-cookie
+    border: none
+    color: white
+    padding: 8px 0
+    border-radius: 4px
+    background: var(--first-color)
+    cursor: pointer
+    width: calc(100% / 2 - 10px)
+    transition: .4s
+    text-align: center
+    font-size: 12px
+
+    &:hover
+        background-color: var(--first-color-alt)

@@ -1,0 +1,21 @@
+/* --------------------
+   * ROUTE 
+   * ------------------- */
+.route {
+    justify-content: center;
+}
+
+.route__container {
+    margin-top: 25px;
+}
+
+.route__link {
+    color: var(--first-color-second);
+}
+
+.route li {
+    display: inline;
+    font-size: var(--small-font-size);
+    color: var(--title-color);
+}
+

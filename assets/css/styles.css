@@ -1,0 +1,48 @@
+/* ==========================================================================
+   J & R SECURITY - styles.css (archivo indice)
+   Solo importa los modulos CSS. El ORDEN importa: es el mismo orden del
+   archivo original, para no alterar la cascada.
+   base/        -> fuentes, variables y estilos base
+   layout/      -> clases reutilizables (section, container, grid)
+   components/  -> un archivo por componente
+   responsive/  -> media queries por tamano de pantalla
+   ========================================================================== */
+
+/* ---- BASE ---- */
+@import url("base/fonts.css");
+@import url("base/variables.css");
+@import url("base/base.css");
+
+/* ---- LAYOUT ---- */
+@import url("layout/layout.css");
+
+/* ---- COMPONENTES ---- */
+@import url("components/route.css");
+@import url("components/cookie.css");
+@import url("components/header.css");
+@import url("components/nav.css");
+@import url("components/home.css");
+@import url("components/button.css");
+@import url("components/about.css");
+@import url("components/place.css");
+@import url("components/question.css");
+@import url("components/steps.css");
+@import url("components/service.css");
+@import url("components/experience.css");
+@import url("components/video.css");
+@import url("components/sponsor.css");
+@import url("components/brand.css");
+@import url("components/maps.css");
+@import url("components/contact.css");
+@import url("components/contact-us.css");
+@import url("components/footer.css");
+@import url("components/scrollup.css");
+@import url("components/scrollbar.css");
+@import url("components/polity.css");
+@import url("components/terms.css");
+
+/* ---- RESPONSIVE ---- */
+@import url("responsive/small.css");
+@import url("responsive/medium.css");
+@import url("responsive/large.css");
+@import url("responsive/tall-screens.css");

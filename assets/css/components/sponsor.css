@@ -1,0 +1,23 @@
+/* --------------------
+   * SPONSORS 
+   * ------------------- */
+.sponsor__container {
+    /* grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); */
+    grid-template-columns: repeat(1, 1fr);
+    justify-items: center;
+    align-items: center;
+    row-gap: 3rem;
+    padding-bottom: 40px;
+}
+
+.sponsor__content:hover .sponsor__img {
+    filter: grayscale(0%);
+    transform: scale(1.2);
+}
+
+.sponsor__img {
+    width: 10rem;
+    filter: grayscale(100%);
+    transition: var(--img-transition);
+}
+

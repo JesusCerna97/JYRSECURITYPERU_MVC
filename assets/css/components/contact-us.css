@@ -1,0 +1,37 @@
+/* --------------------
+   * CONTACT US
+   * ------------------- */
+.contact-us__bg {
+    background-color: var(--first-color-light);
+    padding: 3rem 2rem 2rem;
+}
+
+.contact-us__container {
+    padding-bottom: 3rem;
+}
+
+.contact-us__title {
+    color: var(--title-color);
+}
+
+.contact-us__description {
+    text-align: center;
+    margin-top: 1.75rem;
+}
+
+.contact-us__content {
+    row-gap: .75rem;
+    color: var(--text-color);
+}
+
+.contact-us__address {
+    font-size: var(--small-font-size);
+    font-weight: var(--font-semi-bold);
+    color: var(--text-color);
+}
+
+.contact-us__information {
+    font-weight: initial;
+    color: var(--text-color);
+}
+

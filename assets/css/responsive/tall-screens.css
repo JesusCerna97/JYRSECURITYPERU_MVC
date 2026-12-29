@@ -1,0 +1,13 @@
+/* * ========== For tall screens on mobiles y desktop ========== */
+@media screen and (min-height: 721px) {
+    body {
+        margin: 0;
+    }
+
+    /* 
+       * Home */
+    .home__container,
+    .home__img {
+        height: 700px;
+    }
+}

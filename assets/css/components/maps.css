@@ -1,0 +1,18 @@
+/* --------------------
+   * MAPS 
+   * ------------------- */
+.maps__container {
+    row-gap: 3.5rem;
+}
+
+.maps__box {
+    display: grid;
+    justify-content: center;
+}
+
+.maps__data {
+    width: 300px;
+    text-align: center;
+    transition: var(--img-transition);
+}
+
