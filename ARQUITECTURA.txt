@@ -98,6 +98,9 @@
  |   |   `-- servicios-digitales/
  |   |-- sections/             secciones del inicio y de otras paginas (home, about,
  |   |                         service, experience, video, nosotros, marcas...)
+ |   |-- emails/               DISENO DE LOS CORREOS (HTML con variables; bloqueada
+ |   |                         desde la web): contacto-equipo.html y
+ |   |                         contacto-confirmacion.html
  |   `-- partials/             piezas comunes: head, header, footer, whatsapp,
  |                             scroll-up, cookie-banner, contact-us, page-hero,
  |                             sponsors, scripts
@@ -110,8 +113,10 @@
  |-- models/
  |   |-- database.php          conexion MySQL
  |   |-- contacto.php          guardarMensaje(): INSERT en la tabla "mail"
- |   `-- correo.php            correo al equipo + respuesta automatica al cliente
- |                             (PHPMailer/SMTP, plantillas HTML con estilos en linea)
+ |   |-- correo.php            SOLO logica: envia el correo al equipo y la respuesta
+ |   |                         automatica al cliente (PHPMailer/SMTP)
+ |   `-- plantilla.php         renderizarPlantilla(): lee views/emails/<nombre>.html
+ |                             y reemplaza sus variables
  |
  |-- security/
  |   |-- seguridad.php         sesion segura, CSRF, limite por IP, logs, esc(),
@@ -210,6 +215,17 @@
 --------------------------------------------------------------------------------
  6. CORREOS
 --------------------------------------------------------------------------------
+ COMO ESTA ORGANIZADO: el DISENO (HTML) esta en views/emails/ y la LOGICA en
+ models/correo.php. Para cambiar colores, textos o el orden de un correo, edita el
+ archivo .html; no hace falta tocar PHP. Variables de las plantillas:
+     {{variable}}    se inserta escapada (segura)
+     {{{variable}}}  se inserta tal cual (solo "mensaje", que el codigo ya escapa)
+     {{! ... }}      comentario: se elimina y no llega al correo
+   contacto-equipo.html ........ email, asunto, mensaje, fecha, ip, logo, inicial, mailto
+   contacto-confirmacion.html .. asunto, fecha, logo
+ Si agregas una variable nueva, tambien hay que entregarla en la funcion
+ plantillaCorreoContacto() o plantillaRespuestaAutomatica() de models/correo.php.
+
  A) CORREO AL EQUIPO (models/correo.php -> enviarCorreoContacto)
     - Para: cotizaciones@jyrsecurityperu.com y ventas@jyrsecurityperu.com
     - Asunto: "[Web] <asunto del visitante>"   (sirve para filtrar)
@@ -424,7 +440,8 @@
  
  Archivos que dependen unos de otros (subelos juntos al cambiar el formulario):
    controllers/contacto.php + security/seguridad.php + security/recaptcha.php +
-   models/correo.php + views/contacto.php + assets/dist/main.min.js
+   models/correo.php + models/plantilla.php + views/emails/*.html +
+   views/contacto.php + assets/dist/main.min.js
    (y assets/img/email/logo-email.png para el logo de los correos).
  Si subes solo algunos, el formulario puede responder con la version anterior
  y salir "No pudimos conectar con el servidor".
@@ -474,7 +491,8 @@
   envio sin recarga (fetch)             -> assets/js/modules/contact-form.js
   respuesta JSON y CSRF por fetch       -> security/seguridad.php
   verificacion reCAPTCHA Enterprise     -> security/recaptcha.php
-  correos HTML y respuesta automatica   -> models/correo.php
+  correos HTML y respuesta automatica   -> models/correo.php (logica) + models/plantilla.php
+                                           + views/emails/*.html (diseno)
   logo para correos                     -> assets/img/email/logo-email.png
   paginas de error                      -> errores/*.html + assets/css/error.css
   simulacion del formulario en local    -> dev-server.mjs
@@ -496,4 +514,3 @@
   - Las correcciones de seguridad de la seccion 10-D (cambiar claves, restringir
     la API key, Cloudflare, 2FA) dependen de ti en el hosting y en Google Cloud.
 ================================================================================
- 

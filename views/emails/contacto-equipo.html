@@ -1,0 +1,156 @@
+<!-- {{!
+    Plantilla del correo que recibe el EQUIPO (cotizaciones@ y ventas@).
+    La rellena models/correo.php (funcion plantillaCorreoContacto).
+
+    Como se escriben las variables:
+        dos llaves   = texto normal, se escapa solo (seguro)
+        tres llaves  = HTML ya preparado, se inserta tal cual (solo se usa para: mensaje)
+    Variables de esta plantilla: email, asunto, mensaje, fecha, ip, logo, inicial, mailto
+
+    Este comentario NO llega al correo: el sistema lo elimina antes de enviarlo.
+    Los estilos van "en linea" a proposito: asi se ve igual en Gmail, Outlook y celulares.
+}} -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nuevo mensaje de contacto</title>
+    <style>
+        @media only screen and (max-width:480px){
+            .px{padding-left:18px!important;padding-right:18px!important;}
+            .col{display:block!important;width:100%!important;border-left:0!important;border-top:1px solid #E5E7EB!important;}
+            .col-first{border-top:0!important;}
+            .btn-full{display:block!important;text-align:center!important;}
+            .h1{font-size:21px!important;}
+        }
+        @media (prefers-color-scheme:dark){
+            .dm-outer{background-color:#0E1115!important;}
+            .dm-card{background-color:#171B21!important;}
+            .dm-text{color:#E5E7EB!important;}
+            .dm-soft{color:#9CA3AF!important;}
+            .dm-msg{background-color:#1E242C!important;border-color:#2D333B!important;}
+            .dm-strip{background-color:#1E242C!important;border-color:#2D333B!important;}
+            .dm-line{border-color:#2D333B!important;}
+        }
+    </style>
+</head>
+<body style="margin:0;padding:0;background-color:#EEF0F3;">
+
+    <!-- Texto de vista previa (se ve junto al asunto en la bandeja de entrada) -->
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#EEF0F3;font-size:1px;line-height:1px;">
+        {{email}} te escribió: {{asunto}}
+    </div>
+
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="dm-outer" bgcolor="#EEF0F3" style="background-color:#EEF0F3;">
+        <tr>
+            <td align="center" style="padding:32px 12px;">
+
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;">
+
+                    <!-- Encabezado -->
+                    <tr>
+                        <td bgcolor="#1F2329" style="background-color:#1F2329;padding:18px 28px;border-radius:14px 14px 0 0;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td valign="middle">
+                                        <img src="{{logo}}" width="150" height="69" alt="J &amp; R Security Perú" style="display:block;border:0;outline:none;text-decoration:none;width:150px;height:auto;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:14px;font-weight:700;color:#FFFFFF;">
+                                    </td>
+                                    <td align="right" valign="middle">
+                                        <span style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;display:inline-block;padding:6px 12px;border:1px solid #4B5563;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:1px;color:#FFC21A;text-transform:uppercase;white-space:nowrap;">Nuevo mensaje</span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td height="4" bgcolor="#FFC21A" style="background-color:#FFC21A;font-size:0;line-height:0;">&nbsp;</td>
+                    </tr>
+
+                    <!-- Cuerpo -->
+                    <tr>
+                        <td class="dm-card px" bgcolor="#FFFFFF" style="background-color:#FFFFFF;padding:32px 28px 28px 28px;">
+
+                            <!-- Quien escribe -->
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td width="52" valign="middle">
+                                        <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                                            <tr>
+                                                <td width="52" height="52" align="center" valign="middle" bgcolor="#1F2329" style="background-color:#1F2329;border-radius:50%;font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:22px;font-weight:700;color:#FFC21A;">{{inicial}}</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td valign="middle" style="padding-left:14px;">
+                                        <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:16px;font-weight:700;color:#2B2F36;word-break:break-all;">
+                                            <a href="{{mailto}}" class="dm-text" style="color:#2B2F36;text-decoration:none;">{{email}}</a>
+                                        </div>
+                                        <div class="dm-soft" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;color:#6B7280;margin-top:3px;">te escribió el {{fecha}}</div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Asunto -->
+                            <div class="dm-soft" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;margin:28px 0 6px 0;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#6B7280;">Asunto</div>
+                            <h1 class="dm-text h1" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;margin:0;font-size:24px;line-height:1.3;font-weight:700;color:#2B2F36;">{{asunto}}</h1>
+                            <div style="width:44px;height:4px;background-color:#FFC21A;border-radius:2px;margin-top:14px;font-size:0;line-height:0;">&nbsp;</div>
+
+                            <!-- Mensaje -->
+                            <div class="dm-soft" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;margin:26px 0 8px 0;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#6B7280;">Mensaje</div>
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                                <tr>
+                                    <td class="dm-msg dm-text" bgcolor="#FAFAF7" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background-color:#FAFAF7;border:1px solid #E5E7EB;border-left:4px solid #FFC21A;border-radius:10px;padding:20px 22px;font-size:15px;line-height:1.75;color:#2B2F36;">
+                                        <div style="font-family:Georgia,serif;font-size:56px;line-height:34px;height:30px;color:#FFC21A;">&ldquo;</div>
+                                        {{{mensaje}}}
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Boton responder -->
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px;">
+                                <tr>
+                                    <td align="center" bgcolor="#FFC21A" style="background-color:#FFC21A;border-radius:10px;">
+                                        <a href="{{mailto}}" class="btn-full" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;display:inline-block;padding:14px 30px;font-size:15px;font-weight:700;color:#1F2329;text-decoration:none;border-radius:10px;">Responder ahora &rarr;</a>
+                                    </td>
+                                </tr>
+                            </table>
+                            <p class="dm-soft" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;margin:12px 0 0 0;font-size:12px;color:#6B7280;">También puedes responder directamente a este correo: llegará al visitante.</p>
+
+                            <!-- Datos tecnicos -->
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="dm-strip" bgcolor="#F9FAFB" style="margin-top:28px;background-color:#F9FAFB;border:1px solid #E5E7EB;border-radius:10px;">
+                                <tr>
+                                    <td width="33%" valign="top" class="col col-first dm-line" style="padding:14px 16px;">
+                                        <div class="dm-soft" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#6B7280;">Canal</div>
+                                        <div class="dm-text" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:600;color:#2B2F36;margin-top:4px;">Formulario web</div>
+                                    </td>
+                                        <td width="34%" valign="top" class="col dm-line" style="padding:14px 16px;border-left:1px solid #E5E7EB;">
+                                        <div class="dm-soft" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#6B7280;">Enviado a</div>
+                                        <div class="dm-text" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:600;color:#2B2F36;margin-top:4px;">Cotizaciones y Ventas</div>
+                                    </td>
+                                    <td width="33%" valign="top" class="col dm-line" style="padding:14px 16px;border-left:1px solid #E5E7EB;">
+                                        <div class="dm-soft" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#6B7280;">IP del remitente</div>
+                                        <div class="dm-text" style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:600;color:#2B2F36;margin-top:4px;word-break:break-all;">{{ip}}</div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                        </td>
+                    </tr>
+
+                    <!-- Pie -->
+                    <tr>
+                        <td bgcolor="#1F2329" align="center" style="background-color:#1F2329;padding:22px 28px;border-radius:0 0 14px 14px;">
+                            <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;color:#FFFFFF;">J &amp; R <span style="color:#FFC21A;">SECURITY</span> PERÚ</div>
+                            <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:12px;margin-top:6px;"><a href="https://jyrsecurityperu.com" style="color:#FFC21A;text-decoration:none;">jyrsecurityperu.com</a></div>
+                            <div style="font-family:'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;font-size:11px;line-height:1.6;color:#9CA3AF;margin-top:10px;">Mensaje automático generado por el formulario de contacto de tu sitio web.</div>
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+    </table>
+
+</body>
+</html>
